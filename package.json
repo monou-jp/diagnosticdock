@@ -10,7 +10,7 @@
     "url": "git+https://github.com/monou-jp/diagnosticdock.git"
   },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test \"test/**/*.test.js\"",
     "sync-docs": "node -e \"require('fs').copyFileSync('diagnosticdock.js','docs/diagnosticdock.js')\""
   },
   "devDependencies": {
