@@ -188,12 +188,22 @@
             <section class="card p-4 mb-4">
                 <h2 class="h4 fw-bold mb-3">3) 導入手順（初心者向け）</h2>
                 
-                <h3 class="h6 fw-bold mb-2 mt-3">ステップA：ファイルを置く</h3>
-                <p class="text-muted small">
-                    <code>diagnosticdock.js</code> をサイト内に配置します（例：<code>/assets/diagnosticdock.js</code>）。
-                </p>
+                <h3 class="h6 fw-bold mb-2 mt-3">ステップA：script 1行で読み込む</h3>
+                <p class="text-muted small mb-2">次のどちらかの方法で読み込みます。</p>
 
-                <h3 class="h6 fw-bold mb-2">ステップB：script 1行で読み込む</h3>
+                <p class="small fw-bold mb-1">方法1：CDN（jsDelivr）から読み込む（ファイル配置不要）</p>
+                <pre class="mb-2"><code>&lt;script src="https://cdn.jsdelivr.net/gh/monou-jp/diagnosticdock@v1.1.0/diagnosticdock.js" defer&gt;&lt;/script&gt;</code></pre>
+                <ul class="text-muted small mb-3 ps-3">
+                    <li>バージョン（<code>@v1.1.0</code>）を固定して読み込むことを推奨します。<code>@latest</code> や <code>@main</code> は更新時に挙動が変わる可能性があります。</li>
+                    <li>CSP を設定している場合は <code>script-src</code> に <code>https://cdn.jsdelivr.net</code> を追加してください。</li>
+                    <li>利用可能なバージョンは <a href="https://github.com/monou-jp/diagnosticdock/releases" target="_blank" rel="noopener noreferrer">Releases</a> で確認できます。</li>
+                </ul>
+
+                <p class="small fw-bold mb-1">方法2：ファイルをサイト内に配置する</p>
+                <p class="text-muted small mb-2">
+                    <a href="https://github.com/monou-jp/diagnosticdock/releases" target="_blank" rel="noopener noreferrer">Releases</a> から
+                    <code>diagnosticdock.js</code> をダウンロードし、サイト内に配置します（例：<code>/assets/diagnosticdock.js</code>）。
+                </p>
                 <pre class="mb-4"><code>&lt;script src="/assets/diagnosticdock.js" defer&gt;&lt;/script&gt;</code></pre>
 
                 <div class="alert alert-light border small mb-4">
@@ -205,7 +215,7 @@
                     </ul>
                 </div>
 
-                <h3 class="h6 fw-bold mb-2">ステップC：初期化コードを書く</h3>
+                <h3 class="h6 fw-bold mb-2">ステップB：初期化コードを書く</h3>
                 <pre><code>&lt;script&gt;
 // defer で読み込んだ場合は DOMContentLoaded 後に初期化します
 document.addEventListener("DOMContentLoaded", function () {
@@ -331,7 +341,7 @@ window.DIAGNOSTICDOCK_CONFIG = {
 
                 <h3 class="h6 fw-bold mb-2">推奨（例）</h3>
                 <pre class="mb-0"><code>Content-Security-Policy:
-  script-src 'self' https://YOUR-CDN-OR-PAGES-DOMAIN;
+  script-src 'self' https://cdn.jsdelivr.net;   /* CDN 利用時 */
   style-src 'self' 'nonce-RANDOM';   /* styleNonce: "RANDOM" を指定 */</code></pre>
             </section>
         </div>
