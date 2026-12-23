@@ -1,0 +1,19 @@
+{
+  "name": "diagnosticdock",
+  "version": "1.1.0",
+  "private": true,
+  "description": "既存サイトに <script> 1行で埋め込める、超軽量な診断・分岐ウィジェット",
+  "main": "diagnosticdock.js",
+  "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/monou-jp/diagnosticdock.git"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "sync-docs": "node -e \"require('fs').copyFileSync('diagnosticdock.js','docs/diagnosticdock.js')\""
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

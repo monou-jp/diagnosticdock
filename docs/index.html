@@ -7,9 +7,9 @@
     <meta name="description" content="DiagnosticDock は、既存サイトに <script> 1行で埋め込める超軽量な診断・分岐ウィジェットです。デモと使い方を掲載。" />
 
     <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" integrity="sha384-l4UPAMHGzl7zwogLW4nOwaU2XTk6oiM1jhCRQstZEndoIiA2I5bg6fST3wzBSRBD" crossorigin="anonymous">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 
@@ -85,8 +85,8 @@
     </style>
 
     <!-- DiagnosticDock 本体 -->
-    <!-- ここはあなたの公開先に置き換えてください（例: GitHub Pages のURL） -->
-    <script src="../diagnosticdock.js" defer></script>
+    <!-- GitHub Pages（docs/ 公開）用にコピーを同梱しています（npm run sync-docs で更新） -->
+    <script src="./diagnosticdock.js" defer></script>
 </head>
 <body>
 
@@ -103,6 +103,7 @@
             <span class="badge rounded-pill bg-light text-dark px-3 py-2">依存なし</span>
             <span class="badge rounded-pill bg-light text-dark px-3 py-2">後付けOK</span>
             <span class="badge rounded-pill bg-light text-dark px-3 py-2">制作現場向け</span>
+            <a class="badge rounded-pill bg-warning text-dark px-3 py-2 text-decoration-none" href="#whats-new">v1.1.0 の新機能</a>
         </div>
     </div>
 </header>
@@ -161,6 +162,7 @@
                         <li>進捗（bar/text）</li>
                         <li>結果画面（items / payload / CTA）</li>
                         <li>hooksログ（onStepChange / onResult / onCtaClick）</li>
+                        <li>Esc キー / 背景クリックで閉じる、payload のコピー</li>
                     </ul>
                 </div>
 
@@ -205,17 +207,24 @@
 
                 <h3 class="h6 fw-bold mb-2">ステップC：初期化コードを書く</h3>
                 <pre><code>&lt;script&gt;
-diagnosticDock({
-  title: "簡易診断",
-  steps: [
-    { id: "q1", question: "質問ですか？", options: [
-      { label: "はい", value: "はい" },
-      { label: "いいえ", value: "いいえ" }
-    ]}
-  ],
-  result: function (answers) {
-    return { title: "結果", description: "…", ctaLabel: "問い合わせ", ctaUrl: "/contact" };
-  }
+// defer で読み込んだ場合は DOMContentLoaded 後に初期化します
+document.addEventListener("DOMContentLoaded", function () {
+  diagnosticDock({
+    title: "簡易診断",
+    steps: [
+      { id: "q1", question: "質問ですか？", options: [
+        { label: "はい", value: "はい" },
+        { label: "いいえ", value: "いいえ" }
+      ]}
+    ],
+    result: function (answers) {
+      return {
+        title: "結果", description: "…",
+        ctaLabel: "問い合わせ", ctaUrl: "/contact",
+        ctaParams: { q1: answers.q1 } // 自動で URL エンコードして付与
+      };
+    }
+  });
 });
 &lt;/script&gt;</code></pre>
 
@@ -236,14 +245,15 @@ diagnosticDock({
                     <span class="badge bg-secondary">launcherLabel: "診断"</span>
                     <span class="badge bg-secondary">showProgress</span>
                     <span class="badge bg-secondary">progressStyle: "bar|text|both"</span>
-                    <span class="badge bg-secondary">theme: density / radius / fontSize</span>
+                    <span class="badge bg-secondary">theme: density / radius / fontSize / accentColor</span>
+                    <span class="badge bg-secondary">messages（文言の差し替え）</span>
                     <span class="badge bg-secondary">hooks: onStepChange / onResult</span>
                 </div>
 
                 <h3 class="h6 fw-bold mb-2">カスタマイズのヒント</h3>
                 <ul class="text-muted small mb-4">
-                    <li><strong>既存フォームへの自動入力</strong>：<code>onResult</code> や <code>onCtaClick</code> フックを使い、回答内容を URL パラメータとして付与したり、hidden フィールドにセットしたりできます。</li>
-                    <li><strong>デザインの微調整</strong>：CSS カスタムプロパティ（--dd-accent-color など）やテーマ設定で、サイトのトーン＆マナーに合わせられます。</li>
+                    <li><strong>既存フォームへの自動入力</strong>：結果の <code>ctaParams</code> で回答を URL パラメータとして付与できます（自動エンコード）。<code>onResult</code> / <code>onCtaClick</code> フックで hidden フィールドにセットすることも可能です。</li>
+                    <li><strong>デザインの微調整</strong>：<code>theme.accentColor</code> などの色設定、または CSS カスタムプロパティ（<code>--dd-accent</code> / <code>--dd-bg</code> など）でサイトのトーン＆マナーに合わせられます。</li>
                 </ul>
 
                 <h3 class="h6 fw-bold mb-2">グローバル上書き</h3>
@@ -305,8 +315,9 @@ window.DIAGNOSTICDOCK_CONFIG = {
                 <h2 class="h4 fw-bold mb-3">6) CSP / セキュリティ制約（重要）</h2>
 
                 <p class="text-muted small mb-3">
-                    DiagnosticDock は <code>eval</code> / <code>new Function</code> を使いません（CSPに配慮）。<br />
-                    ただし <strong>スタイルは &lt;style&gt; を注入</strong>するため、CSP設定によっては見た目が崩れる可能性があります。
+                    DiagnosticDock は <code>eval</code> / <code>new Function</code> / <code>innerHTML</code> を使いません（CSP・XSSに配慮）。<br />
+                    スタイルは <strong>&lt;style&gt; を注入</strong>しますが、<code>styleNonce</code> で nonce を付与したり、<code>injectStyles: false</code> にして <code>diagnosticDock.getCSS()</code> の内容を自前の CSS ファイルとして配置することもできます。<br />
+                    また、結果の <code>ctaUrl</code> は <code>javascript:</code> などの危険なスキームを自動でブロックします。
                 </p>
 
                 <div class="alert alert-danger small mb-4">
@@ -321,7 +332,7 @@ window.DIAGNOSTICDOCK_CONFIG = {
                 <h3 class="h6 fw-bold mb-2">推奨（例）</h3>
                 <pre class="mb-0"><code>Content-Security-Policy:
   script-src 'self' https://YOUR-CDN-OR-PAGES-DOMAIN;
-  style-src 'self' 'unsafe-inline';</code></pre>
+  style-src 'self' 'nonce-RANDOM';   /* styleNonce: "RANDOM" を指定 */</code></pre>
             </section>
         </div>
 
@@ -342,6 +353,163 @@ window.DIAGNOSTICDOCK_CONFIG = {
             </section>
         </div>
     </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-12">
+            <section class="card p-4 mb-4" id="whats-new">
+                <h2 class="h4 fw-bold mb-3">8) v1.1.0 の新機能（埋め込みデモ）</h2>
+                <p class="text-muted small mb-4">
+                    下の2つは <code>mount</code> を指定した埋め込み（embed）表示です。1ページに複数置いても互いに干渉せず、
+                    それぞれ別の <code>theme</code>（色・密度・角丸）を設定できます。操作内容は上のイベントログにも出力されます。
+                </p>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                        <h3 class="h6 fw-bold mb-2">A. ヒアリング（multi + includes ルール + ctaParams）</h3>
+                        <div id="ddEmbedA"></div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h3 class="h6 fw-bold mb-2">B. 英語表示（messages）+ 別テーマ + 数値/真偽値の value</h3>
+                        <div id="ddEmbedB"></div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <h3 class="h6 fw-bold mb-2">追加された主な機能</h3>
+                        <ul class="small mb-0 ps-3">
+                            <li><strong>テーマの色設定</strong>：<code>accentColor</code> / <code>backgroundColor</code> / <code>textColor</code> など</li>
+                            <li><strong>文言の差し替え</strong>：<code>messages</code> で内部の文言を変更（多言語化）</li>
+                            <li><strong>ctaParams</strong>：回答を URL エンコードして CTA のリンクに付与</li>
+                            <li><strong>コピーボタン</strong>：payload をワンクリックでコピー</li>
+                            <li><strong>戻ると前回の選択を復元</strong>、結果画面にも「戻る」ボタン</li>
+                            <li><strong>ルール条件</strong>：<code>neq</code> / <code>includes</code> / <code>falsy</code>、関数での判定</li>
+                            <li><strong>選択肢の補足文</strong>：<code>option.description</code></li>
+                            <li><strong>進捗</strong>：分岐を考慮して「実際に辿る経路」で表示（<code>progressMode</code>）</li>
+                            <li><strong>modal</strong>：Esc で閉じる / フォーカストラップ / スクロールロック</li>
+                            <li><strong>アクセシビリティ</strong>：キーボード操作、ARIA 属性</li>
+                            <li><strong>API</strong>：<code>back()</code> / <code>destroy()</code> / <code>isOpen()</code> / <code>getCurrentStepId()</code></li>
+                            <li><strong>CSP</strong>：<code>styleNonce</code> / <code>injectStyles: false</code></li>
+                            <li><strong>安全性</strong>：<code>javascript:</code> などの危険な <code>ctaUrl</code> を自動ブロック</li>
+                        </ul>
+                        <p class="small text-muted mt-3 mb-0">
+                            v1.0.0 からの変更点・互換性の注意は
+                            <a href="https://github.com/monou-jp/diagnosticdock/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG</a> を参照してください。
+                        </p>
+                    </div>
+                    <div class="col-lg-6">
+                        <h3 class="h6 fw-bold mb-2">デモ A の設定（抜粋）</h3>
+                        <pre class="mb-0"><code>diagnosticDock({
+  mount: "#ddEmbedA",
+  title: "要件ヒアリング",
+  theme: { accentColor: "#0d6efd", density: "comfortable", radius: 16 },
+  steps: [
+    { id: "features", type: "multi", question: "必要な機能は？",
+      options: [
+        { label: "フォーム", value: "form" },
+        { label: "決済", value: "payment",
+          description: "選ぶと追加の質問が出ます" }
+      ],
+      next: [
+        { when: { id: "features", includes: "payment" }, goto: "payment" },
+        { goto: "end" }
+      ]
+    },
+    { id: "payment", question: "決済方法は？", options: [ ... ] }
+  ],
+  result: function (a) {
+    return {
+      title: "ヒアリング結果",
+      ctaUrl: "https://monou.jp/contact",
+      ctaParams: { features: a.features, payment: a.payment }
+      // → ?features=form%2Cpayment&amp;payment=card
+    };
+  }
+});</code></pre>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-12">
+            <section class="card p-4 mb-4" id="reference">
+                <h2 class="h4 fw-bold mb-3">9) 設定・API リファレンス</h2>
+                <p class="text-muted small mb-4">
+                    すべての設定は <a href="https://github.com/monou-jp/diagnosticdock#readme" target="_blank" rel="noopener noreferrer">README</a> にまとめています。ここではよく使うものを抜粋します。
+                </p>
+
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <h3 class="h6 fw-bold mb-2">result の戻り値</h3>
+                        <div class="table-responsive mb-4">
+                            <table class="table table-sm small mb-0">
+                                <thead><tr><th>キー</th><th>説明</th></tr></thead>
+                                <tbody>
+                                <tr><td><code>title</code> / <code>description</code></td><td>見出しと説明</td></tr>
+                                <tr><td><code>items</code></td><td><code>[{ label, value }]</code> の一覧</td></tr>
+                                <tr><td><code>payload</code></td><td>コピー用テキスト（コピーボタン付き）</td></tr>
+                                <tr><td><code>ctaLabel</code> / <code>ctaUrl</code></td><td>CTA ボタン（許可されていないスキームは表示しない）</td></tr>
+                                <tr><td><code>ctaParams</code></td><td>CTA の URL に付けるクエリ（自動エンコード、配列はカンマ区切り）</td></tr>
+                                <tr><td><code>ctaTarget</code></td><td>この結果の CTA だけ target を変更</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="h6 fw-bold mb-2">ルール条件（step.next の when）</h3>
+                        <div class="table-responsive">
+                            <table class="table table-sm small mb-0">
+                                <thead><tr><th>条件</th><th>意味</th></tr></thead>
+                                <tbody>
+                                <tr><td><code>eq</code> / <code>neq</code></td><td>回答が一致 / 回答済みで不一致</td></tr>
+                                <tr><td><code>in</code></td><td>回答が配列のいずれかと一致</td></tr>
+                                <tr><td><code>includes</code></td><td>multi の回答に値が含まれる</td></tr>
+                                <tr><td><code>truthy</code> / <code>falsy</code></td><td>回答が真 / 偽（multi の空配列は偽）</td></tr>
+                                <tr><td>関数</td><td><code>when: function (answers) { return true; }</code></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <h3 class="h6 fw-bold mb-2">v1.1.0 で追加された設定キー</h3>
+                        <div class="table-responsive mb-4">
+                            <table class="table table-sm small mb-0">
+                                <thead><tr><th>キー</th><th>既定値</th><th>説明</th></tr></thead>
+                                <tbody>
+                                <tr><td><code>progressMode</code></td><td><code>"path"</code></td><td>分岐を考慮した進捗。<code>"index"</code> で v1.0 の挙動</td></tr>
+                                <tr><td><code>closeOnEsc</code></td><td><code>true</code></td><td>Esc で modal を閉じる</td></tr>
+                                <tr><td><code>closeOnOverlayClick</code></td><td><code>true</code></td><td>背景クリックで閉じる</td></tr>
+                                <tr><td><code>lockScroll</code></td><td><code>true</code></td><td>modal 表示中のスクロールを止める</td></tr>
+                                <tr><td><code>showCopyButton</code></td><td><code>true</code></td><td>payload のコピーボタン</td></tr>
+                                <tr><td><code>allowedProtocols</code></td><td>http / https / mailto / tel</td><td>CTA に許可する URL スキーム</td></tr>
+                                <tr><td><code>styleNonce</code></td><td><code>null</code></td><td>注入する &lt;style&gt; の CSP nonce</td></tr>
+                                <tr><td><code>injectStyles</code></td><td><code>true</code></td><td><code>false</code> で &lt;style&gt; を注入しない</td></tr>
+                                <tr><td><code>messages</code></td><td>日本語</td><td>内部文言の差し替え</td></tr>
+                                <tr><td><code>theme.*Color</code></td><td>黒・白基調</td><td>accent / accentText / text / muted / background / border</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="h6 fw-bold mb-2">インスタンス API</h3>
+                        <pre class="mb-0"><code>var dock = diagnosticDock({ ... });
+dock.open();             // 表示
+dock.close();            // 閉じる
+dock.reset();            // 最初から
+dock.back();             // 1つ戻る
+dock.isOpen();           // 表示中か
+dock.getAnswers();       // 回答のコピー
+dock.getCurrentStepId(); // 現在のステップ（結果画面は "end"）
+dock.destroy();          // DOM・イベントを破棄（SPA 向け）
+
+diagnosticDock.version;  // "1.1.0"
+diagnosticDock.getCSS(); // 注入している CSS</code></pre>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
 </main>
 
 <footer class="container text-center mt-5">
@@ -350,7 +518,7 @@ window.DIAGNOSTICDOCK_CONFIG = {
 </footer>
 
 <!-- Bootstrap 5 JS Bundle -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
 
 <script>
     /* ---------------------------
@@ -451,8 +619,7 @@ window.DIAGNOSTICDOCK_CONFIG = {
                             { label: 'CMS（WordPress等）', value: 'CMS' },
                             { label: '決済', value: '決済' }
                         ],
-                        // multiでも option.next が使える（優先で next へ）
-                        // 例：決済を選んだら追加質問へ
+                        // ルール分岐: 回答済みなら timeline へ
                         next: [
                             { when: { id: 'requirements', truthy: true }, goto: 'timeline' }
                         ]
@@ -549,7 +716,8 @@ window.DIAGNOSTICDOCK_CONFIG = {
                             items: items,
                             payload: payloadLines.join('\n'),
                             ctaLabel: 'この内容で問い合わせ',
-                            ctaUrl: 'https://monou.jp/contact'
+                            ctaUrl: 'https://monou.jp/contact',
+                            ctaTarget: '_blank'
                         };
                     }
 
@@ -591,7 +759,8 @@ window.DIAGNOSTICDOCK_CONFIG = {
                         items: items.concat([{ label: '推奨', value: plan }]),
                         payload: payloadLines.join('\n'),
                         ctaLabel: 'この内容で問い合わせ',
-                        ctaUrl: 'https://monou.jp/contact'
+                        ctaUrl: 'https://monou.jp/contact',
+                        ctaTarget: '_blank'
                     };
                 }
             });
@@ -605,10 +774,136 @@ window.DIAGNOSTICDOCK_CONFIG = {
             }
         }
 
+        /* ---------------------------
+           v1.1.0 新機能デモ（embed × 2）
+           - 複数インスタンス / theme の色 / messages
+           - multi + includes ルール / option.description
+           - ctaParams / コピーボタン
+           - 数値・真偽値の value
+        ---------------------------- */
+        function initEmbedDemos() {
+            if (typeof window.diagnosticDock !== 'function') return;
+
+            diagnosticDock({
+                mount: '#ddEmbedA',
+                title: '要件ヒアリング',
+                noteText: '',
+                progressStyle: 'both',
+                theme: { accentColor: '#0d6efd', density: 'comfortable', radius: 16 },
+                onStepChange: function (p) {
+                    appendLog('[embed A] onStepChange: reason=' + p.reason + ' to=' + p.to + ' step=' + p.stepNumber + '/' + p.stepCount);
+                },
+                onCtaClick: function (p) {
+                    appendLog('[embed A] onCtaClick: url=' + p.url);
+                },
+                steps: [
+                    {
+                        id: 'features',
+                        type: 'multi',
+                        question: '必要な機能は？（複数可）',
+                        options: [
+                            { label: 'お問い合わせフォーム', value: 'form' },
+                            { label: '予約カレンダー', value: 'reserve' },
+                            { label: '決済', value: 'payment', description: '選ぶと追加の質問が出ます（includes ルール）' }
+                        ],
+                        next: [
+                            { when: { id: 'features', includes: 'payment' }, goto: 'payment' },
+                            { goto: 'end' }
+                        ]
+                    },
+                    {
+                        id: 'payment',
+                        question: '決済方法は？',
+                        options: [
+                            { label: 'クレジットカード', value: 'card' },
+                            { label: '銀行振込', value: 'bank' }
+                        ]
+                    }
+                ],
+                result: function (a) {
+                    var labels = { form: 'フォーム', reserve: '予約', payment: '決済', card: 'カード', bank: '振込' };
+                    var names = [];
+                    var i;
+                    for (i = 0; i < a.features.length; i++) names.push(labels[a.features[i]]);
+                    var items = [{ label: '機能', value: names.join(' / ') }];
+                    if (a.payment) items.push({ label: '決済方法', value: labels[a.payment] });
+                    return {
+                        title: 'ヒアリング結果',
+                        description: 'CTA のリンクに回答がクエリとして付与されます（onCtaClick のログで確認できます）。',
+                        items: items,
+                        payload: '機能: ' + names.join(', ') + (a.payment ? '\n決済方法: ' + labels[a.payment] : ''),
+                        ctaLabel: 'この内容で相談する',
+                        ctaUrl: 'https://monou.jp/contact',
+                        ctaTarget: '_blank',
+                        ctaParams: { features: a.features, payment: a.payment }
+                    };
+                }
+            });
+
+            diagnosticDock({
+                mount: '#ddEmbedB',
+                title: 'Quick check',
+                noteText: 'Your answers stay in this page.',
+                primaryLabel: 'Next',
+                backLabel: 'Back',
+                resetLabel: 'Restart',
+                progressStyle: 'text',
+                messages: {
+                    progress: 'Progress',
+                    requiredMulti: 'Please select at least one.',
+                    resultTitle: 'Result',
+                    ctaLabel: 'Contact',
+                    payloadLabel: 'Summary (copy & paste)',
+                    copy: 'Copy',
+                    copied: 'Copied!',
+                    copyFailed: 'Copy failed. Please select the text manually.',
+                    resultError: 'Failed to build the result.'
+                },
+                theme: {
+                    density: 'compact',
+                    radius: 6,
+                    accentColor: '#198754',
+                    backgroundColor: '#f6fffa',
+                    borderColor: '#badbcc'
+                },
+                steps: [
+                    {
+                        id: 'size',
+                        question: 'How large is your team?',
+                        options: [
+                            { label: '1-5', value: 5 },
+                            { label: '6-50', value: 50 },
+                            { label: '51+', value: 51, next: 'end' }
+                        ]
+                    },
+                    {
+                        id: 'remote',
+                        question: 'Do you work remotely?',
+                        options: [
+                            { label: 'Yes', value: true },
+                            { label: 'No', value: false }
+                        ]
+                    }
+                ],
+                result: function (a) {
+                    var plan = (a.size > 50) ? 'Enterprise' : (a.remote ? 'Remote Team' : 'Starter');
+                    return {
+                        title: 'Recommended: ' + plan,
+                        description: 'Numeric and boolean option values are kept as-is.',
+                        items: [
+                            { label: 'Team size', value: (a.size > 50) ? '51+' : 'up to ' + a.size },
+                            { label: 'Remote', value: (a.remote === undefined) ? '-' : (a.remote ? 'Yes' : 'No') }
+                        ],
+                        payload: 'Plan: ' + plan
+                    };
+                }
+            });
+        }
 
         document.addEventListener('DOMContentLoaded', function () {
             appendLog('Demo page loaded');
             initModalDemo();
+            initEmbedDemos();
         });
     })();
 </script>
