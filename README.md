@@ -48,6 +48,20 @@ DiagnosticDock は、診断の進行状態と結果生成をすべてブラウ�
 
 ## インストール
 
+### CDN（jsDelivr）
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/monou-jp/diagnosticdock@v1.1.0/diagnosticdock.js" defer></script>
+```
+
+- バージョン（`@v1.1.0`）を固定して読み込むことを推奨します。`@latest` や `@main` を指定すると、更新時に予期せず挙動が変わる可能性があります。
+- CSP を設定している場合は、`script-src` に `https://cdn.jsdelivr.net` を追加してください。
+- 利用可能なバージョンは [Releases](https://github.com/monou-jp/diagnosticdock/releases) を参照してください。
+
+### ファイルを配置する
+
+[Releases](https://github.com/monou-jp/diagnosticdock/releases) から `diagnosticdock.js` をダウンロードし、サイト内に配置して読み込みます。
+
 ```html
 <script src="/diagnosticdock.js" defer></script>
 ```
@@ -302,7 +316,7 @@ diagnosticDock.getCSS();  // 注入している CSS 文字列
 
 ```txt
 Content-Security-Policy:
-  script-src 'self';
+  script-src 'self';                            # CDN 利用時は https://cdn.jsdelivr.net を追加
   style-src 'self' 'nonce-RANDOM';
 ```
 
